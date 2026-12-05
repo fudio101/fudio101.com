@@ -136,13 +136,6 @@
       "url": "/uses",
       "description": "A single VPS running everything above as Docker Compose stacks behind a Cloudflare Tunnel, Traefik and Tailscale. This site is one of them.",
       "keywords": ["Docker", "Traefik", "Cloudflare", "Tailscale"]
-    },
-    {
-      "name": "dst-vietnamese-ultimate",
-      "slug": "dst-vi",
-      "url": "https://github.com/fudio101/dst-vietnamese-ultimate",
-      "description": "Comprehensive Vietnamese translation mod for Don't Starve Together.",
-      "keywords": ["Lua", "i18n"]
     }
   ],
   "openSource": [

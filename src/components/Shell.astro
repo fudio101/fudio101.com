@@ -14,8 +14,13 @@
     <div id="shell-output" role="log" aria-live="polite"></div>
     <form id="shell-form" autocomplete="off">
       <label for="shell-input" class="ps1"><span class="accent">adrian@fudio101</span>:<span class="accent-2">~</span>$</label>
-      <input id="shell-input" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go" />
+      <div class="field">
+        <!-- Ghost text: a hidden copy of the typed text pushes the faint suggestion to the caret. -->
+        <span class="ghost" aria-hidden="true"><span id="shell-typed"></span><span id="shell-hint"></span></span>
+        <input id="shell-input" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go" />
+      </div>
     </form>
+    <div id="shell-chips" class="chips" role="group" aria-label="Commands"></div>
   </div>
 </dialog>
 
@@ -24,12 +29,16 @@
   import { THEMES, THEME_KEY } from "../lib/themes";
   import resume from "../data/resume.json";
   import portrait from "../data/portrait.txt?raw";
+  import { linkAttrs } from "../lib/links";
 
   const dialog = document.getElementById("shell") as HTMLDialogElement;
   const output = document.getElementById("shell-output")!;
   const form = document.getElementById("shell-form") as HTMLFormElement;
   const input = document.getElementById("shell-input") as HTMLInputElement;
   const screen = document.getElementById("shell-screen")!;
+  const typed = document.getElementById("shell-typed")!;
+  const hint = document.getElementById("shell-hint")!;
+  const chips = document.getElementById("shell-chips")!;
   // The portrait needs ~80 columns; narrow screens get neofetch without it.
   const wide = matchMedia("(min-width: 760px)").matches;
   const shell = createShell(resume, { themes: [...THEMES], portrait: wide ? portrait : undefined });
@@ -44,11 +53,11 @@
     if (indent) el.style.paddingLeft = `${indent}ch`;
     el.textContent = line.text.trimStart() || " ";
     if (line.href) {
-      (el as HTMLAnchorElement).href = line.href;
-      if (/^https?:/.test(line.href)) {
-        (el as HTMLAnchorElement).target = "_blank";
-        (el as HTMLAnchorElement).rel = "noopener";
-      }
+      const a = el as HTMLAnchorElement;
+      a.href = line.href;
+      const { target, rel } = linkAttrs(line.href);
+      if (target) a.target = target;
+      if (rel) a.rel = rel;
     }
     return el;
   }
@@ -81,6 +90,23 @@
     if (e.type === "exit") dialog.close();
     if (e.type === "theme") setTheme(e.name);
     if (e.type === "navigate") setTimeout(() => (location.href = e.url), 250);
+    // No timer here: window.open only counts as user-initiated inside the click/submit handler.
+    if (e.type === "open") window.open(e.url, "_blank", "noopener");
+  }
+
+  /** The faint rest of the best match, shown only while the caret sits at the end of the text. */
+  function showHint() {
+    const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+    typed.textContent = input.value;
+    hint.textContent = atEnd ? shell.suggest(input.value) : "";
+  }
+
+  /** ArrowRight / End: take the suggestion. Returns false when there is none. */
+  function acceptHint(): boolean {
+    if (!hint.textContent) return false;
+    input.value += hint.textContent;
+    showHint();
+    return true;
   }
 
   function exec(cmd: string) {
@@ -104,32 +130,53 @@
     const cmd = input.value;
     input.value = "";
     exec(cmd);
+    showHint();
   });
+
+  for (const name of shell.chips) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = name;
+    chip.addEventListener("click", () => {
+      exec(name);
+      // Keep the on-screen keyboard down on touch devices.
+      if (matchMedia("(pointer: fine)").matches) input.focus();
+    });
+    chips.append(chip);
+  }
 
   input.addEventListener("keydown", (ev) => {
     if (ev.key === "Tab") {
       ev.preventDefault();
       const { value, options } = shell.complete(input.value);
       input.value = value;
+      showHint();
       if (options.length) {
         echo(input.value);
         print([{ text: options.join("  "), tone: "muted" }]);
       }
+    } else if ((ev.key === "ArrowRight" || ev.key === "End") && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (acceptHint()) ev.preventDefault();
     } else if (ev.key === "ArrowUp") {
       ev.preventDefault();
       input.value = shell.previous(input.value);
+      showHint();
     } else if (ev.key === "ArrowDown") {
       ev.preventDefault();
       input.value = shell.next(input.value);
+      showHint();
     } else if (ev.key === "l" && ev.ctrlKey) {
       ev.preventDefault();
       output.replaceChildren();
     }
   });
+  // `input` covers typing; the rest move the caret or change the value without typing.
+  for (const type of ["input", "keyup", "click", "focus", "select"]) input.addEventListener(type, showHint);
 
   // Clicking anywhere on the screen (but not on a link) focuses the prompt.
   screen.addEventListener("click", (ev) => {
-    if (!(ev.target as HTMLElement).closest("a") && !getSelection()?.toString()) input.focus();
+    if (!(ev.target as HTMLElement).closest("a, button") && !getSelection()?.toString()) input.focus();
   });
   // A click on the backdrop closes the dialog.
   dialog.addEventListener("click", (ev) => {
@@ -230,15 +277,59 @@
     display: flex;
     gap: 0.6ch;
   }
-  input {
+  /* Input and ghost share one grid cell, so the suggestion sits exactly behind the caret. */
+  .field {
     flex: 1;
     min-width: 0;
-    background: transparent;
+    display: grid;
+  }
+  .field > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
     border: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    font-variant-ligatures: none;
+    text-shadow: inherit;
+  }
+  input {
+    background: transparent;
     outline: none;
     color: var(--fg);
-    font: inherit;
     caret-color: var(--accent);
-    text-shadow: inherit;
+  }
+  .ghost {
+    overflow: hidden;
+    white-space: pre;
+    pointer-events: none;
+    color: var(--faint);
+  }
+  #shell-typed {
+    visibility: hidden;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  /* Chips are built by the script, so Astro's scoped styles would miss them. */
+  .chips :global(.chip) {
+    min-height: 32px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .chips :global(.chip:hover),
+  .chips :global(.chip:focus-visible) {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 </style>

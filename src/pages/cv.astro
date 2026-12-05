@@ -2,6 +2,7 @@
 import Page from "../layouts/Page.astro";
 import resume from "../data/resume.json";
 import { formatDateRange, formatDuration } from "../lib/format";
+import { linkAttrs } from "../lib/links";
 
 // An ongoing role gets no duration: it would be frozen at build time on a static page.
 const { basics, work, openSource, projects, skills, education, languages } = resume;
@@ -24,7 +25,7 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
       <p class="accent">{basics.label}</p>
       <p class="muted">{basics.location.city}, Vietnam</p>
       <p class="contact">
-        {[basics.url, ...basics.profiles.map((p) => p.url)].map((u) => <a href={u}>{shown(u)}</a>)}
+        {[basics.url, ...basics.profiles.map((p) => p.url)].map((u) => <a href={u} {...linkAttrs(u)}>{shown(u)}</a>)}
       </p>
     </header>
 
@@ -59,7 +60,7 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
         {
           openSource.map((o) => (
             <li>
-              <a href={o.url}>{o.name}</a>: {o.summary}
+              <a href={o.url} {...linkAttrs(o.url)}>{o.name}</a>: {o.summary}
             </li>
           ))
         }
@@ -72,7 +73,7 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
         {
           projects.map((p) => (
             <li>
-              <strong>{p.name}</strong>: {firstSentence(p.description)} <a href={p.url}>{shown(p.url)}</a>
+              <strong>{p.name}</strong>: {firstSentence(p.description)} <a href={p.url} {...linkAttrs(p.url)}>{shown(p.url)}</a>
             </li>
           ))
         }

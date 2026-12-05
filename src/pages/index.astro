@@ -7,9 +7,11 @@ import ThemeButton from "../components/ThemeButton.astro";
 import resume from "../data/resume.json";
 import avatar from "../assets/avatar.jpg";
 import { formatDateRange } from "../lib/format";
+import { linkAttrs } from "../lib/links";
 
 const { basics, work, projects, openSource, skills, now } = resume;
 const github = basics.profiles.find((p) => p.network === "GitHub")!;
+const source = `${github.url}/fudio101.com`;
 ---
 
 <Base>
@@ -46,7 +48,7 @@ const github = basics.profiles.find((p) => p.network === "GitHub")!;
           <p class="muted">{basics.location.city}, Vietnam · building payments at {work[0].name}</p>
           <p>{basics.summary}</p>
           <p class="links">
-            {basics.profiles.map((p) => <a href={p.url} rel="me">{p.network.toLowerCase()}</a>)}
+            {basics.profiles.map((p) => <a href={p.url} {...linkAttrs(p.url, "me")}>{p.network.toLowerCase()}</a>)}
           </p>
         </div>
       </div>
@@ -57,7 +59,7 @@ const github = basics.profiles.find((p) => p.network === "GitHub")!;
       <ul class="bullets">
         {now.items.map((i) => <li>{i}</li>)}
       </ul>
-      <p class="faint small">last updated <time datetime={now.updated}>{now.updated}</time> · <a href="https://nownownow.com/about">what is a now page?</a></p>
+      <p class="faint small">last updated <time datetime={now.updated}>{now.updated}</time> · <a href="https://nownownow.com/about" {...linkAttrs("https://nownownow.com/about")}>what is a now page?</a></p>
     </section>
 
     <section aria-labelledby="projects">
@@ -67,7 +69,7 @@ const github = basics.profiles.find((p) => p.network === "GitHub")!;
           projects.map((p) => (
             <li class="card">
               <h3>
-                <a href={p.url}>{p.name}/</a>
+                <a href={p.url} {...linkAttrs(p.url)}>{p.name}/</a>
               </h3>
               <p>{p.description}</p>
               <p class="faint small">{p.keywords.join(" · ")}</p>
@@ -83,7 +85,7 @@ const github = basics.profiles.find((p) => p.network === "GitHub")!;
         {
           openSource.map((o) => (
             <li>
-              <a href={o.url} class="accent">{o.name}</a> <span class="muted">{o.summary}</span>
+              <a href={o.url} class="accent" {...linkAttrs(o.url)}>{o.name}</a> <span class="muted">{o.summary}</span>
             </li>
           ))
         }
@@ -132,7 +134,7 @@ const github = basics.profiles.find((p) => p.network === "GitHub")!;
             <>
               <dt class="accent">{p.network.toLowerCase()}</dt>
               <dd>
-                <a href={p.url} rel="me">{p.url.replace(/^https:\/\/(www\.)?/, "")}</a>
+                <a href={p.url} {...linkAttrs(p.url, "me")}>{p.url.replace(/^https:\/\/(www\.)?/, "")}</a>
               </dd>
             </>
           ))
@@ -148,7 +150,7 @@ const github = basics.profiles.find((p) => p.network === "GitHub")!;
   <footer>
     <p class="faint small">
       Served from my own VPS: Cloudflare Tunnel → Traefik → nginx. Built with Astro, set in JetBrains Mono, colored by
-      Catppuccin. <a href="/uses">More on /uses</a> · <a href={`${github.url}/fudio101.com`}>source</a>
+      Catppuccin. <a href="/uses">More on /uses</a> · <a href={source} {...linkAttrs(source)}>source</a>
     </p>
   </footer>
 

@@ -1,5 +1,6 @@
 import type resumeData from "../data/resume.json";
 import { formatDateRange, formatDuration } from "./format";
+import { isExternal } from "./links";
 
 export type Resume = typeof resumeData;
 
@@ -17,7 +18,10 @@ export type Effect =
   | { type: "clear" }
   | { type: "exit" }
   | { type: "theme"; name: string }
-  | { type: "navigate"; url: string };
+  /** Same-tab navigation to a page on this site. */
+  | { type: "navigate"; url: string }
+  /** An outside site: the page opens it in a new tab. */
+  | { type: "open"; url: string };
 
 export interface ShellResult {
   lines: Line[];
@@ -33,6 +37,8 @@ export interface ShellOptions {
 
 interface Command {
   summary: string;
+  /** Shown as a tappable chip under the prompt. */
+  chip?: boolean;
   run(args: string[]): ShellResult;
 }
 
@@ -48,12 +54,13 @@ export function createShell(resume: Resume, options: ShellOptions) {
   const link = (text: string, href: string): Line => ({ text, href });
   const navigate = (url: string, note: string): ShellResult => ({
     lines: [{ text: note, tone: "muted" }],
-    effect: { type: "navigate", url },
+    effect: { type: isExternal(url) ? "open" : "navigate", url },
   });
 
   const commands: Record<string, Command> = {
     help: {
       summary: "this list",
+      chip: true,
       run: () =>
         out(
           ...Object.entries(commands).map(([name, c]) => `  ${pad(name, 12)}${c.summary}`),
@@ -63,6 +70,7 @@ export function createShell(resume: Resume, options: ShellOptions) {
     },
     whoami: {
       summary: "who I am",
+      chip: true,
       run: () =>
         out(
           { text: `${basics.name} (${basics.nativeName})`, tone: "accent" },
@@ -74,6 +82,7 @@ export function createShell(resume: Resume, options: ShellOptions) {
     },
     now: {
       summary: "what I'm focused on these days",
+      chip: true,
       run: () =>
         out(
           ...resume.now.items.map((i) => `• ${i}`),
@@ -82,6 +91,7 @@ export function createShell(resume: Resume, options: ShellOptions) {
     },
     projects: {
       summary: "things I've built",
+      chip: true,
       run: () => {
         const w = Math.max(...resume.projects.map((p) => p.name.length)) + 2;
         return out(
@@ -98,6 +108,7 @@ export function createShell(resume: Resume, options: ShellOptions) {
     },
     experience: {
       summary: "where I've worked",
+      chip: true,
       run: () =>
         out(
           ...resume.work.flatMap((j): Line[] => [
@@ -125,16 +136,19 @@ export function createShell(resume: Resume, options: ShellOptions) {
     },
     neofetch: {
       summary: "system info, sort of",
+      chip: true,
       run: () => out(...neofetch()),
     },
-    cv: { summary: "open the printable CV", run: () => navigate("/cv", "opening /cv …") },
-    uses: { summary: "my homelab and tools", run: () => navigate("/uses", "opening /uses …") },
+    cv: { summary: "open the printable CV", chip: true, run: () => navigate("/cv", "opening /cv …") },
+    uses: { summary: "my homelab and tools", chip: true, run: () => navigate("/uses", "opening /uses …") },
     fb: {
       summary: "my Facebook",
+      chip: true,
       run: () => navigate(basics.profiles.find((p) => p.network === "Facebook")!.url, "opening Facebook …"),
     },
     theme: {
       summary: `switch colors: ${themes.join(", ")}`,
+      chip: true,
       run: ([name]) => {
         if (!name) return out(`themes: ${themes.join(", ")}`, { text: "usage: theme <name>", tone: "muted" });
         if (!themes.includes(name)) {
@@ -144,7 +158,7 @@ export function createShell(resume: Resume, options: ShellOptions) {
       },
     },
     clear: { summary: "clear the screen", run: () => ({ lines: [], effect: { type: "clear" } }) },
-    exit: { summary: "back to the page", run: () => ({ lines: [], effect: { type: "exit" } }) },
+    exit: { summary: "back to the page", chip: true, run: () => ({ lines: [], effect: { type: "exit" } }) },
   };
 
   function neofetch(): Line[] {
@@ -234,5 +248,24 @@ export function createShell(resume: Resume, options: ShellOptions) {
     return { value: head + prefix, options: matches };
   }
 
-  return { run, complete, previous, next };
+  /**
+   * Fish-style ghost text: the rest of the best match for `input`, or "" when
+   * nothing fits. The newest history entry that starts with the input wins,
+   * then command names (or theme names after `theme `) alphabetically.
+   */
+  function suggest(input: string): string {
+    const typed = input.trimStart().toLowerCase();
+    if (!typed.trim()) return "";
+    const past = history.findLast((h) => h.length > typed.length && h.toLowerCase().startsWith(typed));
+    if (past) return past.slice(typed.length);
+    const themeWord = /^theme\s+(\S*)$/.exec(typed)?.[1];
+    const [word, pool] = themeWord !== undefined ? [themeWord, themes] : [typed, Object.keys(commands)];
+    if (/\s/.test(word)) return "";
+    const match = [...pool].sort().find((c) => c.startsWith(word) && c !== word);
+    return match ? match.slice(word.length) : "";
+  }
+
+  const chips = Object.entries(commands).filter(([, c]) => c.chip).map(([name]) => name);
+
+  return { run, complete, previous, next, suggest, chips };
 }

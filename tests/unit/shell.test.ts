@@ -64,7 +64,7 @@ describe("theme", () => {
 
 describe("commands that leave the shell", () => {
   it.each([
-    ["fb", { type: "navigate", url: "https://www.facebook.com/1.fudio" }],
+    ["fb", { type: "open", url: "https://www.facebook.com/1.fudio" }],
     ["cv", { type: "navigate", url: "/cv" }],
     ["uses", { type: "navigate", url: "/uses" }],
     ["clear", { type: "clear" }],
@@ -150,5 +150,69 @@ describe("history", () => {
     sh.previous("");
     sh.run("contact");
     expect(sh.previous("")).toBe("contact");
+  });
+});
+
+describe("suggest (inline autosuggestion)", () => {
+  it("has nothing to say about an empty line", () => {
+    expect(shell().suggest("")).toBe("");
+    expect(shell().suggest("   ")).toBe("");
+  });
+
+  it("finishes a command name", () => {
+    expect(shell().suggest("wh")).toBe("oami");
+    expect(shell().suggest("neo")).toBe("fetch");
+  });
+
+  it("picks the first of several matches alphabetically", () => {
+    expect(shell().suggest("c")).toBe("lear"); // clear, contact, cv
+    expect(shell().suggest("e")).toBe("xit"); // exit, experience
+  });
+
+  it("has nothing for a finished or unknown command", () => {
+    expect(shell().suggest("cv")).toBe("");
+    expect(shell().suggest("zz")).toBe("");
+  });
+
+  it("ignores letter case but keeps what was typed", () => {
+    expect(shell().suggest("WH")).toBe("oami");
+  });
+
+  it("does not suggest a command name after the word was ended with a space", () => {
+    expect(shell().suggest("wh ")).toBe("");
+  });
+
+  it("completes theme names after `theme `", () => {
+    expect(shell().suggest("theme g")).toBe("ruvbox");
+    expect(shell().suggest("theme ")).toBe("gruvbox"); // alphabetical: gruvbox, latte, mocha, tokyonight
+    expect(shell().suggest("theme gruvbox")).toBe("");
+    expect(shell().suggest("theme zz")).toBe("");
+  });
+
+  it("prefers the newest history entry that starts with the input, like fish", () => {
+    const sh = shell();
+    sh.run("theme latte");
+    sh.run("theme mocha");
+    sh.run("whoami");
+    expect(sh.suggest("th")).toBe("eme mocha"); // not "eme" + a command name
+    expect(sh.suggest("theme l")).toBe("atte");
+    expect(sh.suggest("c")).toBe("lear"); // no history for c: falls back to commands
+  });
+
+  it("history wins over the alphabetical command", () => {
+    const sh = shell();
+    sh.run("contact");
+    expect(sh.suggest("c")).toBe("ontact"); // not "lear"
+  });
+});
+
+describe("chips (clickable command row)", () => {
+  it("offers the commands worth a tap, in the order help lists them", () => {
+    expect(shell().chips).toEqual(["help", "whoami", "now", "projects", "experience", "neofetch", "cv", "uses", "fb", "theme", "exit"]);
+  });
+
+  it("every chip is a command that runs", () => {
+    const sh = shell();
+    for (const name of sh.chips) expect(text(sh.run(name))).not.toContain("command not found");
   });
 });
