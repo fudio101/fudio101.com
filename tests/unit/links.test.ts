@@ -9,7 +9,7 @@ describe("isExternal", () => {
     "https://nownownow.com/about",
   ])("%s is external", (url) => expect(isExternal(url)).toBe(true));
 
-  it.each(["/cv", "/uses", "/", "#main", "https://fudio101.com/cv", "https://www.fudio101.com/", "mailto:a@b.c"])(
+  it.each(["/cv", "/uses", "/", "#main", "https://fudio101.com/cv", "https://www.fudio101.com/", "tel:+10000000000"])(
     "%s stays in this tab",
     (url) => expect(isExternal(url)).toBe(false),
   );

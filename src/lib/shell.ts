@@ -1,16 +1,25 @@
 import type resumeData from "../data/resume.json";
 import { formatDateRange, formatDuration } from "./format";
-import { isExternal } from "./links";
 
 export type Resume = typeof resumeData;
 
-export type Tone = "accent" | "muted" | "error" | "ok";
+export type Tone = "accent" | "accent-2" | "muted" | "error" | "ok";
 
-/** One output line. `href` turns the whole line into a link. */
+/** A run of text inside a line that has its own tone. */
+export interface Part {
+  text: string;
+  tone?: Tone;
+}
+
+/**
+ * One output line. `href` turns the whole line into a link. `text` is always
+ * the full plain text; `parts`, when present, split it into toned segments.
+ */
 export interface Line {
   text: string;
   tone?: Tone;
   href?: string;
+  parts?: Part[];
 }
 
 /** Something the page must do besides printing. */
@@ -19,9 +28,7 @@ export type Effect =
   | { type: "exit" }
   | { type: "theme"; name: string }
   /** Same-tab navigation to a page on this site. */
-  | { type: "navigate"; url: string }
-  /** An outside site: the page opens it in a new tab. */
-  | { type: "open"; url: string };
+  | { type: "navigate"; url: string };
 
 export interface ShellResult {
   lines: Line[];
@@ -54,7 +61,7 @@ export function createShell(resume: Resume, options: ShellOptions) {
   const link = (text: string, href: string): Line => ({ text, href });
   const navigate = (url: string, note: string): ShellResult => ({
     lines: [{ text: note, tone: "muted" }],
-    effect: { type: isExternal(url) ? "open" : "navigate", url },
+    effect: { type: "navigate", url },
   });
 
   const commands: Record<string, Command> = {
@@ -141,11 +148,6 @@ export function createShell(resume: Resume, options: ShellOptions) {
     },
     cv: { summary: "open the printable CV", chip: true, run: () => navigate("/cv", "opening /cv …") },
     uses: { summary: "my homelab and tools", chip: true, run: () => navigate("/uses", "opening /uses …") },
-    fb: {
-      summary: "my Facebook",
-      chip: true,
-      run: () => navigate(basics.profiles.find((p) => p.network === "Facebook")!.url, "opening Facebook …"),
-    },
     theme: {
       summary: `switch colors: ${themes.join(", ")}`,
       chip: true,
@@ -165,26 +167,25 @@ export function createShell(resume: Resume, options: ShellOptions) {
     const start = resume.work.at(-1)!.startDate;
     // Same host-style prompt as the site; "name@domain.tld" would read as an email address.
     const host = `${basics.name.split(" ")[0].toLowerCase()}@${basics.handle}`;
-    const info: Line[] = [
-      { text: host, tone: "accent" },
-      { text: "-".repeat(host.length), tone: "muted" },
-      { text: `OS: Go · TypeScript` },
-      { text: `Host: ${resume.work[0].name}` },
-      { text: `Uptime: ${formatDuration(start, undefined, options.now)} shipping software` },
-      { text: `Shell: Claude Code` },
-      { text: `Packages: ${resume.projects.length} projects, ${resume.openSource.length} upstreams` },
-      { text: `Location: ${basics.location.city}` },
-      { text: `Themes: ${themes.join(", ")}` },
+    const field = (label: string, value: string): Part[] => [{ text: `${label}: `, tone: "accent-2" }, { text: value }];
+    const info: Part[][] = [
+      [{ text: host, tone: "accent" }],
+      [{ text: "-".repeat(host.length), tone: "muted" }],
+      field("OS", "Go · TypeScript"),
+      field("Host", resume.work[0].name),
+      field("Uptime", `${formatDuration(start, undefined, options.now)} shipping software`),
+      field("Shell", "Claude Code"),
+      field("Packages", `${resume.projects.length} projects, ${resume.openSource.length} upstreams`),
+      field("Location", basics.location.city),
+      field("Themes", themes.join(", ")),
     ];
     const art = (options.portrait ?? "").split("\n").filter((l, i, a) => l.trim() || i < a.length - 1);
-    if (!art.length) return info;
-    const width = Math.max(...art.map((l) => l.length)) + 3;
+    const width = art.length ? Math.max(...art.map((l) => l.length)) + 3 : 0;
     const rows = Math.max(art.length, info.length);
     const top = Math.max(0, Math.floor((art.length - info.length) / 2));
     return Array.from({ length: rows }, (_, i) => {
-      const left = (art[i] ?? "").padEnd(width);
-      const right = info[i - top];
-      return { text: left + (right?.text ?? ""), tone: right?.tone };
+      const parts = art.length ? [{ text: (art[i] ?? "").padEnd(width) }, ...(info[i - top] ?? [])] : info[i];
+      return { text: parts.map((p) => p.text).join(""), parts };
     });
   }
 

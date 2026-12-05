@@ -37,9 +37,24 @@ describe("running a command", () => {
 describe("help", () => {
   it("lists every command the shell understands", () => {
     const out = text(shell().run("help"));
-    for (const c of ["whoami", "now", "projects", "experience", "skills", "contact", "cv", "uses", "neofetch", "fb", "theme", "clear", "exit"]) {
+    for (const c of ["whoami", "now", "projects", "experience", "skills", "contact", "cv", "uses", "neofetch", "theme", "clear", "exit"]) {
       expect(out).toMatch(new RegExp(`^\\s*${c}\\b`, "m"));
     }
+  });
+});
+
+describe("fb", () => {
+  it("is not a command: contact already lists Facebook", () => {
+    const sh = shell();
+    expect(text(sh.run("help"))).not.toMatch(/^\s*fb\b/m);
+    expect(text(sh.run("contact"))).toContain("facebook.com");
+    expect(sh.chips).not.toContain("fb");
+    expect(sh.complete("f")).toEqual({ value: "f", options: [] });
+    expect(sh.suggest("f")).toBe("");
+    const r = sh.run("fb");
+    expect(r.lines[0]).toMatchObject({ tone: "error" });
+    expect(text(r)).toContain("command not found: fb");
+    expect(r.effect).toBeUndefined();
   });
 });
 
@@ -64,7 +79,6 @@ describe("theme", () => {
 
 describe("commands that leave the shell", () => {
   it.each([
-    ["fb", { type: "open", url: "https://www.facebook.com/1.fudio" }],
     ["cv", { type: "navigate", url: "/cv" }],
     ["uses", { type: "navigate", url: "/uses" }],
     ["clear", { type: "clear" }],
@@ -88,6 +102,45 @@ describe("neofetch", () => {
     const out = text(shell().run("neofetch"));
     expect(out).toContain("adrian@fudio101");
     expect(out).not.toMatch(/@[\w-]+\.[a-z]{2,}/i);
+  });
+
+  describe("colors per segment", () => {
+    const withArt = () => createShell(resume, { themes: ["mocha", "latte"], portrait: "##\n##\n##\n##\n##\n##\n##\n##\n##\n##\n" });
+    const row = (sh: ReturnType<typeof withArt>, needle: string) => sh.run("neofetch").lines.find((l) => l.text.includes(needle))!;
+
+    it("keeps the art plain and paints the header accent", () => {
+      const parts = row(withArt(), "adrian@fudio101").parts!;
+      expect(parts[0].text).toContain("##");
+      expect(parts[0].tone).toBeUndefined();
+      expect(parts.find((p) => p.text === "adrian@fudio101")).toMatchObject({ tone: "accent" });
+    });
+
+    it("mutes the dashed rule", () => {
+      expect(row(withArt(), "----").parts!.find((p) => /^-+$/.test(p.text))).toMatchObject({ tone: "muted" });
+    });
+
+    it("paints a label accent-2 and leaves its value plain", () => {
+      const parts = row(withArt(), "Host:").parts!;
+      expect(parts.find((p) => p.text.trim() === "Host:")).toMatchObject({ tone: "accent-2" });
+      const value = parts.find((p) => p.text === "Qualgo Technologies Vietnam")!;
+      expect(value).toBeDefined();
+      expect(value.tone).toBeUndefined();
+    });
+
+    it("colors the info the same way without the portrait", () => {
+      const parts = row(shell(), "Host:").parts!;
+      expect(parts[0]).toMatchObject({ text: "Host: ", tone: "accent-2" });
+      expect(parts[1]).toEqual({ text: "Qualgo Technologies Vietnam" });
+    });
+
+    it("every label is accent-2, and the parts spell out the line text", () => {
+      const lines = withArt().run("neofetch").lines;
+      for (const label of ["OS:", "Host:", "Uptime:", "Shell:", "Packages:", "Location:", "Themes:"]) {
+        const parts = lines.find((l) => l.text.includes(label))!.parts!;
+        expect(parts.find((p) => p.text.trim() === label)).toMatchObject({ tone: "accent-2" });
+      }
+      for (const l of lines) expect(l.parts!.map((p) => p.text).join("")).toBe(l.text);
+    });
   });
 });
 
@@ -208,7 +261,7 @@ describe("suggest (inline autosuggestion)", () => {
 
 describe("chips (clickable command row)", () => {
   it("offers the commands worth a tap, in the order help lists them", () => {
-    expect(shell().chips).toEqual(["help", "whoami", "now", "projects", "experience", "neofetch", "cv", "uses", "fb", "theme", "exit"]);
+    expect(shell().chips).toEqual(["help", "whoami", "now", "projects", "experience", "neofetch", "cv", "uses", "theme", "exit"]);
   });
 
   it("every chip is a command that runs", () => {

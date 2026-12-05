@@ -51,7 +51,19 @@
     // wrapped line hangs under its column instead of restarting at the edge.
     const indent = line.text.length - line.text.trimStart().length;
     if (indent) el.style.paddingLeft = `${indent}ch`;
-    el.textContent = line.text.trimStart() || " ";
+    if (line.parts) {
+      // Drop the indent from the front of the parts, wherever it ends.
+      let skip = indent;
+      for (const part of line.parts) {
+        const span = document.createElement("span");
+        if (part.tone) span.className = part.tone;
+        span.textContent = part.text.slice(skip);
+        skip = Math.max(0, skip - part.text.length);
+        el.append(span);
+      }
+    } else {
+      el.textContent = line.text.trimStart() || " ";
+    }
     if (line.href) {
       const a = el as HTMLAnchorElement;
       a.href = line.href;
@@ -90,8 +102,6 @@
     if (e.type === "exit") dialog.close();
     if (e.type === "theme") setTheme(e.name);
     if (e.type === "navigate") setTimeout(() => (location.href = e.url), 250);
-    // No timer here: window.open only counts as user-initiated inside the click/submit handler.
-    if (e.type === "open") window.open(e.url, "_blank", "noopener");
   }
 
   /** The faint rest of the best match, shown only while the caret sits at the end of the text. */
@@ -114,14 +124,14 @@
     apply(shell.run(cmd));
   }
 
-  function openShell(cmd?: string) {
+  /** Every way in lands here: the first open greets, later opens keep the output as it was. */
+  function openShell() {
     if (!dialog.open) dialog.showModal();
     if (!greeted) {
       greeted = true;
       exec("neofetch");
-      print([{ text: "Type `help` to see the commands. Tab completes.", tone: "muted" }]);
+      print([{ text: "Tab completes, the chips below run commands, `help` lists them all.", tone: "muted" }]);
     }
-    if (cmd) exec(cmd);
     input.focus();
   }
 
@@ -195,7 +205,7 @@
 
   for (const el of document.querySelectorAll<HTMLElement>("[data-shell-open]")) {
     el.hidden = false;
-    el.addEventListener("click", () => openShell(el.dataset.shellOpen || undefined));
+    el.addEventListener("click", openShell);
   }
 </script>
 
@@ -255,6 +265,9 @@
   }
   #shell-output :global(.accent) {
     color: var(--accent);
+  }
+  #shell-output :global(.accent-2) {
+    color: var(--accent-2);
   }
   #shell-output :global(.muted) {
     color: var(--muted);
