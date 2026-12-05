@@ -28,8 +28,14 @@ npm run ascii
 
 ## Deploy
 
-Pushes to `main` run CI (`.github/workflows/ci.yml`): `npm run verify`, then a Docker
-image is built and pushed to `ghcr.io/fudio101/homepage` (tags `latest` and `sha-<short>`).
+Every push and pull request runs CI (`.github/workflows/ci.yml`): `npm run verify`.
+Releases follow the fugo101 repos: commits and PR titles are Conventional Commits
+(`pr-title.yml`), release-please keeps a release PR open on `main` (token from the
+`fugo-release-bot` GitHub App, secrets `RELEASE_APP_CLIENT_ID` and
+`RELEASE_APP_PRIVATE_KEY`), and merging it tags `vX.Y.Z` and publishes a GitHub
+release. The release builds the image `ghcr.io/fudio101/homepage` with tags `X.Y.Z`,
+`X.Y`, `X` and `latest` (`docker-publish.yml`). Nothing deploys on its own: update
+the `homepage` stack on the VPS to pick up a new `latest`.
 The image is static files on `nginx-unprivileged` (port 8080, non-root, config in
 `nginx/`). It runs as a Docker Compose stack behind Traefik, reached through a
 Cloudflare Tunnel; TLS ends at Cloudflare. nginx sets CSP, nosniff, referrer and
