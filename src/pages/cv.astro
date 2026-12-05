@@ -1,0 +1,265 @@
+---
+import Page from "../layouts/Page.astro";
+import resume from "../data/resume.json";
+import { formatDateRange, formatDuration } from "../lib/format";
+
+// An ongoing role gets no duration: it would be frozen at build time on a static page.
+const { basics, work, openSource, projects, skills, education, languages } = resume;
+
+/** "github.com/fudio101": a URL as printed text, resolved so relative ones read well too. */
+const shown = (url: string) => new URL(url, "https://fudio101.com").href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
+const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
+---
+
+<Page title="CV" description={`CV of ${basics.name}: ${basics.label}`} path="/cv">
+  <Fragment slot="nav">
+    <a href="/">← fudio101.com</a>
+    <button type="button" class="print-btn" data-print hidden>Print / Save as PDF</button>
+  </Fragment>
+
+  <article class="sheet">
+    <header class="head">
+      <h1>{basics.name}</h1>
+      <p class="muted" lang="vi">{basics.nativeName}</p>
+      <p class="accent">{basics.label}</p>
+      <p class="muted">{basics.location.city}, Vietnam</p>
+      <p class="contact">
+        {[basics.url, ...basics.profiles.map((p) => p.url)].map((u) => <a href={u}>{shown(u)}</a>)}
+      </p>
+    </header>
+
+    <section aria-labelledby="summary">
+      <h2 id="summary" class="prompt"><span class="cmd">cat </span>summary</h2>
+      <p>{basics.summary}</p>
+    </section>
+
+    <section aria-labelledby="experience">
+      <h2 id="experience" class="prompt"><span class="cmd">cat </span>experience</h2>
+      {
+        work.map((j) => (
+          <article class="job">
+            <h3>
+              {j.position} <span class="accent">@ {j.name}</span>
+            </h3>
+            <p class="muted meta">
+              {j.type} · {formatDateRange(j.startDate, j.endDate)}{j.endDate && ` · ${formatDuration(j.startDate, j.endDate)}`}
+            </p>
+            <p>{j.summary}</p>
+            <ul>
+              {j.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+          </article>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="open-source">
+      <h2 id="open-source" class="prompt"><span class="cmd">cat </span>open source</h2>
+      <ul>
+        {
+          openSource.map((o) => (
+            <li>
+              <a href={o.url}>{o.name}</a>: {o.summary}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects" class="prompt"><span class="cmd">ls </span>selected projects</h2>
+      <ul>
+        {
+          projects.map((p) => (
+            <li>
+              <strong>{p.name}</strong>: {firstSentence(p.description)} <a href={p.url}>{shown(p.url)}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 id="skills" class="prompt"><span class="cmd">cat </span>skills</h2>
+      <dl class="kv">
+        {
+          skills.map((s) => (
+            <>
+              <dt class="accent">{s.name}</dt>
+              <dd>{s.keywords.join(", ")}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="education">
+      <h2 id="education" class="prompt"><span class="cmd">cat </span>education</h2>
+      {
+        education.map((e) => (
+          <p>
+            <strong>{e.studyType}, {e.area}</strong>, {e.institution}
+            <span class="muted"> · {formatDateRange(e.startDate, e.endDate)}</span>
+          </p>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="languages">
+      <h2 id="languages" class="prompt"><span class="cmd">cat </span>languages</h2>
+      <p>{languages.map((l) => `${l.language} (${l.fluency})`).join(" · ")}</p>
+    </section>
+  </article>
+</Page>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-print]")) {
+    btn.hidden = false;
+    btn.addEventListener("click", () => window.print());
+  }
+</script>
+
+<style>
+  .print-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.1rem 0.6rem;
+    cursor: pointer;
+    color: var(--accent);
+  }
+  .sheet {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-alt);
+    padding: 1.5rem 1.75rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+    line-height: 1.2;
+    margin: 0;
+  }
+  h2 {
+    font-size: 1rem;
+    font-weight: 400;
+    margin: 0 0 0.8rem;
+  }
+  h3 {
+    font-size: 1rem;
+    margin: 0;
+  }
+  p {
+    margin: 0.3rem 0;
+  }
+  section {
+    margin: 2rem 0 0;
+  }
+  .head {
+    margin-bottom: 0.5rem;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.25rem;
+  }
+  .job {
+    margin: 0 0 1.25rem;
+  }
+  .meta {
+    font-size: 0.85rem;
+  }
+  ul {
+    margin: 0.4rem 0;
+    padding-left: 1.4rem;
+  }
+  li {
+    margin: 0.25rem 0;
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.3rem 1.5rem;
+    margin: 0;
+  }
+  .kv dd {
+    margin: 0;
+  }
+  a {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 640px) {
+    .sheet {
+      padding: 1rem;
+    }
+    .kv {
+      grid-template-columns: 1fr;
+    }
+    .kv dd {
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  /* Print: a plain black-on-white document, no photo, no chrome. Re-pointing
+     the theme variables turns every themed color black/grey whatever theme is
+     active. !important beats the [data-theme] selectors. */
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+  @media print {
+    :global(html) {
+      --bg: #fff !important;
+      --bg-alt: #fff !important;
+      --surface: #fff !important;
+      --border: #999 !important;
+      --fg: #000 !important;
+      --muted: #333 !important;
+      --faint: #555 !important;
+      --accent: #000 !important;
+      --accent-2: #000 !important;
+      --ok: #000 !important;
+      --glow: none !important;
+      font-size: 9.5pt;
+      line-height: 1.4;
+    }
+    .sheet {
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+    }
+    h1 {
+      font-size: 20pt;
+    }
+    h2 {
+      font-weight: 700;
+      font-size: 10pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.15rem;
+      margin-bottom: 0.5rem;
+      break-after: avoid;
+    }
+    h2.prompt::before,
+    .cmd {
+      display: none;
+    }
+    section {
+      margin-top: 0.9rem;
+    }
+    .job {
+      break-inside: avoid;
+      margin-bottom: 0.7rem;
+    }
+    li {
+      margin: 0.1rem 0;
+    }
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+    .contact {
+      gap: 0 1rem;
+    }
+  }
+</style>

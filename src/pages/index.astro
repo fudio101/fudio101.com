@@ -1,0 +1,336 @@
+---
+import { Picture } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Window from "../components/Window.astro";
+import Shell from "../components/Shell.astro";
+import ThemeButton from "../components/ThemeButton.astro";
+import resume from "../data/resume.json";
+import avatar from "../assets/avatar.jpg";
+import { formatDateRange } from "../lib/format";
+
+const { basics, work, projects, openSource, skills, now } = resume;
+const github = basics.profiles.find((p) => p.network === "GitHub")!;
+---
+
+<Base>
+  <header class="top">
+    <span class="host"><span class="accent">adrian@fudio101</span>:<span class="accent-2">~</span></span>
+    <nav aria-label="Pages">
+      <a href="/cv">cv</a>
+      <a href="/uses">uses</a>
+      <ThemeButton />
+      <button type="button" class="shell-btn" data-shell-open hidden title="Open the shell (`)">&gt;_ shell</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section aria-labelledby="name">
+      <!-- Not a heading: the h1 below must be the first one on the page. -->
+      <p class="prompt cmd" aria-hidden="true">whoami</p>
+      <div class="intro">
+        <Window title="~/avatar.jpg" class="avatar">
+          <Picture
+            src={avatar}
+            formats={["avif", "webp"]}
+            widths={[240, 480]}
+            sizes="240px"
+            alt={`Portrait of ${basics.name}`}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </Window>
+        <div>
+          <h1 id="name">{basics.name}</h1>
+          <p class="faint native" lang="vi">{basics.nativeName}</p>
+          <p class="accent label">{basics.label}</p>
+          <p class="muted">{basics.location.city}, Vietnam · building payments at {work[0].name}</p>
+          <p>{basics.summary}</p>
+          <p class="links">
+            {basics.profiles.map((p) => <a href={p.url} rel="me">{p.network.toLowerCase()}</a>)}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="now">
+      <h2 id="now" class="prompt">cat now.md</h2>
+      <ul class="bullets">
+        {now.items.map((i) => <li>{i}</li>)}
+      </ul>
+      <p class="faint small">last updated <time datetime={now.updated}>{now.updated}</time> · <a href="https://nownownow.com/about">what is a now page?</a></p>
+    </section>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects" class="prompt">ls ~/projects</h2>
+      <ul class="cards">
+        {
+          projects.map((p) => (
+            <li class="card">
+              <h3>
+                <a href={p.url}>{p.name}/</a>
+              </h3>
+              <p>{p.description}</p>
+              <p class="faint small">{p.keywords.join(" · ")}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="upstream">
+      <h2 id="upstream" class="prompt">git log --author=fudio101 upstream</h2>
+      <ul class="log">
+        {
+          openSource.map((o) => (
+            <li>
+              <a href={o.url} class="accent">{o.name}</a> <span class="muted">{o.summary}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="experience">
+      <h2 id="experience" class="prompt">cat experience.log</h2>
+      <ol class="timeline">
+        {
+          work.map((j) => (
+            <li>
+              <span class="faint when">{formatDateRange(j.startDate, j.endDate)}</span>
+              <span>
+                <strong>{j.position}</strong> <span class="accent">@ {j.name}</span>
+                <br />
+                <span class="muted">{j.summary}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+      <p><a href="/cv">→ full CV (printable)</a></p>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 id="skills" class="prompt">cat skills.txt</h2>
+      <dl class="kv">
+        {
+          skills.map((s) => (
+            <>
+              <dt class="accent">{s.name}</dt>
+              <dd>{s.keywords.join(", ")}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="contact">
+      <h2 id="contact" class="prompt">contact</h2>
+      <p>{basics.contactNote}</p>
+      <dl class="kv">
+        {
+          basics.profiles.map((p) => (
+            <>
+              <dt class="accent">{p.network.toLowerCase()}</dt>
+              <dd>
+                <a href={p.url} rel="me">{p.url.replace(/^https:\/\/(www\.)?/, "")}</a>
+              </dd>
+            </>
+          ))
+        }
+      </dl>
+      <p class="prompt-line">
+        <span class="accent">adrian@fudio101</span>:<span class="accent-2">~</span>$ <span class="cursor" aria-hidden="true"></span>
+        <button type="button" class="hint" data-shell-open="help" hidden>press ` (or tap here) for an interactive shell</button>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p class="faint small">
+      Served from my own VPS: Cloudflare Tunnel → Traefik → nginx. Built with Astro, set in JetBrains Mono, colored by
+      Catppuccin. <a href="/uses">More on /uses</a> · <a href={`${github.url}/fudio101.com`}>source</a>
+    </p>
+  </footer>
+
+  <Shell />
+</Base>
+
+<style>
+  .top,
+  main,
+  footer {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+  nav {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .shell-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.1rem 0.6rem;
+    cursor: pointer;
+    color: var(--accent);
+  }
+  section {
+    margin: 2.5rem 0;
+  }
+  h1 {
+    font-size: 1.8rem;
+    margin: 0;
+    line-height: 1.2;
+  }
+  h2,
+  .cmd {
+    font-size: 1rem;
+    font-weight: 400;
+    margin: 0 0 1rem;
+  }
+  h3 {
+    font-size: 1rem;
+    margin: 0 0 0.3rem;
+  }
+  p {
+    margin: 0.4rem 0;
+  }
+  .small {
+    font-size: 0.85rem;
+  }
+  .native {
+    margin-top: 0.1rem;
+  }
+  .label {
+    margin-top: 0.8rem;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  /* :global because both elements live in other components' markup (Window, Picture). */
+  .intro :global(.avatar img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .links a::before {
+    content: "[";
+    color: var(--faint);
+  }
+  .links a::after {
+    content: "]";
+    color: var(--faint);
+  }
+  .bullets {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .bullets li::before {
+    content: "• ";
+    color: var(--accent);
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    background: var(--bg-alt);
+  }
+  .card p {
+    font-size: 0.9rem;
+  }
+  .log {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .log li {
+    margin: 0.4rem 0;
+  }
+  .log li::before {
+    content: "* ";
+    color: var(--warn);
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 21ch 1fr;
+    gap: 1rem;
+    margin: 0.8rem 0;
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.3rem 1.5rem;
+    margin: 0.8rem 0;
+  }
+  .kv dd {
+    margin: 0;
+  }
+  .prompt-line {
+    margin-top: 1.5rem;
+  }
+  .hint {
+    margin-left: 1ch;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--faint);
+    cursor: pointer;
+    text-decoration: underline dotted;
+  }
+  footer {
+    border-top: 1px dashed var(--border);
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+  }
+  @media (max-width: 640px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .intro :global(.avatar) {
+      max-width: 180px;
+    }
+    .timeline li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .kv {
+      grid-template-columns: 1fr;
+    }
+    .kv dd {
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

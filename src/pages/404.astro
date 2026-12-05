@@ -1,0 +1,36 @@
+---
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="Not found" description="This page does not exist." path="" notFound>
+  <Fragment slot="nav">
+    <a href="/cv">cv</a>
+    <a href="/uses">uses</a>
+  </Fragment>
+
+  <h1 class="visually-hidden">404 Not found</h1>
+  <section>
+    <p class="prompt-line"><span class="accent">adrian@fudio101</span>:<span class="accent-2">~</span>$ cd <span id="missing-path">this-page</span></p>
+    <p class="error">cd: no such file or directory: <span id="missing-path-echo">this-page</span></p>
+    <p class="muted"><a href="/">← back to ~</a></p>
+  </section>
+</Page>
+
+<script>
+  // textContent, never innerHTML: the path comes from the URL.
+  const path = location.pathname;
+  for (const id of ["missing-path", "missing-path-echo"]) document.getElementById(id)!.textContent = path;
+</script>
+
+<style>
+  section {
+    margin: 1rem 0;
+  }
+  p {
+    margin: 0.4rem 0;
+    overflow-wrap: anywhere;
+  }
+  .error {
+    color: var(--error);
+  }
+</style>

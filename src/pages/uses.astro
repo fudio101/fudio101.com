@@ -1,0 +1,97 @@
+---
+import Page from "../layouts/Page.astro";
+import Window from "../components/Window.astro";
+import resume from "../data/resume.json";
+
+const { uses } = resume;
+const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
+
+// Generic on purpose: no addresses or internal names belong on a public page.
+const requestPath = `browser
+  │ https
+  ▼
+Cloudflare edge   (TLS ends here)
+  │ Tunnel, opened outbound from the VPS
+  ▼
+Traefik           (routes by hostname)
+  ├──▶ nginx          this site
+  ├──▶ app container
+  └──▶ app container`;
+---
+
+<Page title="Uses" description="The homelab and tools behind fudio101.com." path="/uses">
+  <Fragment slot="nav">
+    <a href="/">home</a>
+    <a href="/cv">cv</a>
+  </Fragment>
+
+  <h1 class="visually-hidden">Uses</h1>
+
+  {
+    uses.map((group) => (
+      <>
+        <section aria-labelledby={slug(group.name)}>
+          <h2 id={slug(group.name)} class="prompt">cat {slug(group.name)} <span class="comment"># {group.name}</span></h2>
+          <dl class="kv">
+            {group.items.map(([k, v]) => (
+              <>
+                <dt class="accent">{k}</dt>
+                <dd>{v}</dd>
+              </>
+            ))}
+          </dl>
+        </section>
+        {group.name === "Homelab" && (
+          <section aria-labelledby="path">
+            <h2 id="path" class="prompt">traceroute fudio101.com</h2>
+            <Window title="request path">
+              <pre role="img" aria-label="A request goes from the browser to the Cloudflare edge, through a Cloudflare Tunnel to Traefik, which routes it to nginx serving this site or to another app container.">{requestPath}</pre>
+            </Window>
+          </section>
+        )}
+      </>
+    ))
+  }
+
+  <p class="prompt-line"><a href="/">← home</a> · <a href="/cv">cv</a></p>
+</Page>
+
+<style>
+  section {
+    margin: 0 0 2.5rem;
+  }
+  h2 {
+    font-size: 1rem;
+    font-weight: 400;
+    margin: 0 0 1rem;
+  }
+  /* The filename is the terminal joke; the real group name stays readable for crawlers and screen readers. */
+  .comment {
+    color: var(--faint);
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.3rem 1.5rem;
+    margin: 0;
+  }
+  .kv dd {
+    margin: 0;
+  }
+  pre {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 640px) {
+    .kv {
+      grid-template-columns: 1fr;
+    }
+    .kv dd {
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

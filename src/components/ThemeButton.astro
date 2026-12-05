@@ -1,0 +1,55 @@
+---
+/**
+ * Cycles the color theme. Hidden until JS runs, like the shell buttons.
+ * Base.astro already applied a stored theme before first paint; with none
+ * stored, the CSS follows the OS preference (Latte for light, else Mocha),
+ * and the label mirrors that.
+ */
+---
+
+<button type="button" class="theme-btn" data-theme-cycle hidden title="Change the color theme">
+  theme: <span data-theme-label>mocha</span>
+</button>
+
+<script>
+  import { THEMES, THEME_KEY, type Theme } from "../lib/themes";
+
+  const root = document.documentElement;
+
+  function current(): Theme {
+    const set = root.dataset.theme as Theme | undefined;
+    if (set && THEMES.includes(set)) return set;
+    return matchMedia("(prefers-color-scheme: light)").matches ? "latte" : "mocha";
+  }
+
+  function label() {
+    for (const el of document.querySelectorAll("[data-theme-label]")) el.textContent = current();
+  }
+
+  // The shell's `theme` command changes data-theme too, so follow the attribute
+  // instead of tracking clicks.
+  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  label();
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-theme-cycle]")) {
+    btn.hidden = false;
+    btn.addEventListener("click", () => {
+      const next = THEMES[(THEMES.indexOf(current()) + 1) % THEMES.length];
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {}
+    });
+  }
+</script>
+
+<style>
+  .theme-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.1rem 0.6rem;
+    cursor: pointer;
+    color: var(--accent);
+  }
+</style>

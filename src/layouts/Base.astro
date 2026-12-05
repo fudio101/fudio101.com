@@ -1,0 +1,48 @@
+---
+import "../styles/global.css";
+import { THEMES, THEME_KEY } from "../lib/themes";
+import resume from "../data/resume.json";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** For the 404 page: it is served for any unknown URL, so no canonical and no indexing. */
+  notFound?: boolean;
+}
+
+const { basics } = resume;
+const title = Astro.props.title ? `${Astro.props.title} · ${basics.name}` : `${basics.name} · ${basics.handle}`;
+const description = Astro.props.description ?? basics.label;
+const { notFound = false } = Astro.props;
+const canonical = notFound ? undefined : new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {notFound && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#1e1e2e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <!-- Apply a stored theme before first paint so there is no flash. -->
+    <script is:inline define:vars={{ themes: THEMES, key: THEME_KEY }}>
+      try {
+        const t = localStorage.getItem(key);
+        if (themes.includes(t)) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

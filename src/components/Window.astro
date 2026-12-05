@@ -1,0 +1,54 @@
+---
+/** A terminal-window frame: three dots and a title over a bordered pane. */
+interface Props {
+  title: string;
+  class?: string;
+}
+const { title, class: className } = Astro.props;
+---
+
+<div class:list={["window", className]}>
+  <div class="bar" aria-hidden="true">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="title">{title}</span>
+  </div>
+  <div class="pane"><slot /></div>
+</div>
+
+<style>
+  .window {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-alt);
+    overflow: hidden;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--surface);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  /* Theme colors, not the usual red/yellow/green: no green accents here. */
+  .dot:nth-child(1) {
+    background: var(--error);
+  }
+  .dot:nth-child(2) {
+    background: var(--accent);
+  }
+  .dot:nth-child(3) {
+    background: var(--accent-2);
+  }
+  .title {
+    flex: 1;
+    text-align: center;
+    margin-right: 46px;
+  }
+</style>

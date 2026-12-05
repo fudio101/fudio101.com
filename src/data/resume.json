@@ -1,0 +1,203 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Adrian Nguyen",
+    "nativeName": "Nguyễn Đỗ Thế Nguyên",
+    "handle": "fudio101",
+    "label": "Software Engineer | Go · TypeScript | Payments & Distributed Systems | AI-assisted engineering",
+    "url": "https://fudio101.com",
+    "summary": "Software engineer with nearly four years of building backend systems in Go and TypeScript, most recently in payments. I care about systems that stay correct when things fail, and I pair with coding agents every day so my own time goes to design, testing and verification.",
+    "contactNote": "Happy to chat about payments, distributed systems or homelab stuff.",
+    "location": { "city": "Ho Chi Minh City", "countryCode": "VN" },
+    "profiles": [
+      { "network": "GitHub", "username": "fudio101", "url": "https://github.com/fudio101" },
+      { "network": "LinkedIn", "username": "fudio101", "url": "https://www.linkedin.com/in/fudio101/" },
+      { "network": "Facebook", "username": "1.fudio", "url": "https://www.facebook.com/1.fudio" }
+    ]
+  },
+  "work": [
+    {
+      "name": "Qualgo Technologies Vietnam",
+      "position": "Software Engineer",
+      "type": "Full-time",
+      "startDate": "2026-01",
+      "summary": "Payments and platform services, mostly backend: Go, gRPC, Kafka, PostgreSQL, Redis, Kubernetes.",
+      "highlights": [
+        "Primary builder of a multi-tenant payment platform: payment API, event-driven transaction engine and notification service, with Stripe subscription billing (proration, plan changes, invoice preview, coupons).",
+        "Integrated Apple App Store and Google Play in-app purchases: async receipt verification, server notifications, subscription lifecycle and refund reconciliation.",
+        "Added durable job queues with dead-letter replay, OpenTelemetry tracing, signed merchant webhooks, secret rotation and attribute-based access control.",
+        "Shipped Go and TypeScript client SDKs with automated releases, and a Kafka-based click-tracking service for email campaigns.",
+        "Maintain Helm/ArgoCD deployments for these services across dev, QA and prod, and build the React admin UIs for the payments back office.",
+        "Set up AI-assisted development for the team: agent instructions, about 10 shared agent skills (Stripe practices, release workflow, spec writing, UI patterns) and MCP integrations."
+      ]
+    },
+    {
+      "name": "Axon",
+      "position": "Software Engineer",
+      "type": "Contract",
+      "startDate": "2025-09",
+      "endDate": "2025-12",
+      "summary": "Platform Team, contracted via Yoong Solutions: authentication, authorization and session services.",
+      "highlights": [
+        "Implemented distributed rate limiting across gRPC, REST and Thrift, with launch controls for safe rollout.",
+        "Optimized the Envoy Rate Limit Service to ~100k req/s at ~5 ms P99, and improved its dashboards and alerts.",
+        "Built an internal GitHub Actions pipeline that publishes protobufs to Go and Scala services."
+      ]
+    },
+    {
+      "name": "Go Labs",
+      "position": "Backend Engineer",
+      "type": "Full-time",
+      "startDate": "2023-11",
+      "endDate": "2025-08",
+      "summary": "Backend for large-scale public transport and EMV payment platforms in Ho Chi Minh City and Hanoi.",
+      "highlights": [
+        "Built real-time GPS processing pipelines (<100 ms), background workers and microservices in Go and Node.js.",
+        "Integrated invoicing and payment providers and tuned performance for thousands of devices and daily trips."
+      ]
+    },
+    {
+      "name": "Blackwind Software",
+      "position": "Full Stack Engineer",
+      "type": "Full-time",
+      "startDate": "2023-03",
+      "endDate": "2023-11",
+      "summary": "ERP modules for large retail operations: orders, promotions, messaging, timekeeping and preorders.",
+      "highlights": [
+        "Supported ~10,000 iPhone preorder transactions.",
+        "Worked with Node.js, React, SQL Server, MongoDB, WebSocket and MQTT in a fast-paced Agile team."
+      ]
+    },
+    {
+      "name": "EVNHCMC",
+      "position": "Full Stack Developer Intern",
+      "type": "Internship",
+      "startDate": "2022-07",
+      "endDate": "2022-12",
+      "summary": "Modernized CRM modules in a legacy system with CodeIgniter MVC and SQL Server.",
+      "highlights": [
+        "Designed database structures and built authentication, report tracking and task management features."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Transport Ho Chi Minh City (UTH)",
+      "studyType": "Bachelor's degree",
+      "area": "Information Technology",
+      "startDate": "2019-08",
+      "endDate": "2025-12"
+    }
+  ],
+  "skills": [
+    { "name": "Languages", "keywords": ["Go", "TypeScript", "JavaScript", "Python", "PHP", "C"] },
+    { "name": "Backend", "keywords": ["gRPC", "REST", "Kafka", "RabbitMQ", "Stripe", "Envoy", "OpenTelemetry", "Microservices", "Distributed systems"] },
+    { "name": "Data", "keywords": ["PostgreSQL", "Redis", "MongoDB", "SQL Server", "SQLite"] },
+    { "name": "Infra", "keywords": ["Kubernetes", "Helm", "ArgoCD", "Docker", "GitHub Actions", "Jenkins", "Linux", "Cloudflare"] },
+    { "name": "Frontend", "keywords": ["React", "Next.js", "TanStack"] },
+    { "name": "AI tooling", "keywords": ["Claude Code", "Codex", "MCP servers", "Agent skills"] }
+  ],
+  "languages": [
+    { "language": "Vietnamese", "fluency": "Native" },
+    { "language": "English", "fluency": "Professional working proficiency" }
+  ],
+  "projects": [
+    {
+      "name": "Grimoire",
+      "slug": "grimoire",
+      "url": "https://github.com/fugo101/grimoire",
+      "description": "Self-hosted expense tracker: Next.js 16, React 19, TanStack, SQLite through Drizzle. Domain glossary and ADRs, nonce-based CSP, login rate limiting. Runs on my VPS.",
+      "keywords": ["Next.js", "SQLite", "Docker"]
+    },
+    {
+      "name": "MicroLink",
+      "slug": "microlink",
+      "url": "https://github.com/fugo101/microlink",
+      "description": "Maintained fork of a Tailscale client for ESP32: ts2021 control protocol, WireGuard, DISCO and DERP in about 100 KB of SRAM. Moved to ESP-IDF 6 with our own wireguard-lwip component.",
+      "keywords": ["C", "ESP-IDF", "WireGuard"]
+    },
+    {
+      "name": "active1-pmos",
+      "slug": "active1-pmos",
+      "url": "https://github.com/fudio101/active1-pmos",
+      "description": "postmarketOS port that turns a Vsmart Active 1 (Snapdragon 660) into a headless home server. Mainline kernel; GPU, panel, Wi-Fi, Bluetooth and charging work.",
+      "keywords": ["Linux kernel", "postmarketOS", "Device tree"]
+    },
+    {
+      "name": "LeagueKit",
+      "slug": "leaguekit",
+      "url": "https://github.com/fugo101/LeagueKit",
+      "description": "No-build plugin suite for the League of Legends client: auto-accept that survives flaky sockets, auto-honor and leader-aware play-again.",
+      "keywords": ["JavaScript", "Pengu Loader"]
+    },
+    {
+      "name": "Homelab",
+      "slug": "homelab",
+      "url": "/uses",
+      "description": "A single VPS running everything above as Docker Compose stacks behind a Cloudflare Tunnel, Traefik and Tailscale. This site is one of them.",
+      "keywords": ["Docker", "Traefik", "Cloudflare", "Tailscale"]
+    },
+    {
+      "name": "dst-vietnamese-ultimate",
+      "slug": "dst-vi",
+      "url": "https://github.com/fudio101/dst-vietnamese-ultimate",
+      "description": "Comprehensive Vietnamese translation mod for Don't Starve Together.",
+      "keywords": ["Lua", "i18n"]
+    }
+  ],
+  "openSource": [
+    {
+      "name": "sdm660-mainline/linux",
+      "url": "https://github.com/sdm660-mainline/linux/pulls?q=is%3Apr+author%3Afudio101+is%3Amerged",
+      "summary": "2 PRs merged: Vsmart Active 1 board support, Himax HX83112A panel driver, touchscreen and SMB1351 charger."
+    },
+    {
+      "name": "postmarketOS/pmaports",
+      "url": "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/merge_requests/9720",
+      "summary": "!9720 merged: device-vsmart-zangyapro and its firmware package, plus the device wiki page."
+    },
+    {
+      "name": "Taxuspt/garmin_mcp",
+      "url": "https://github.com/Taxuspt/garmin_mcp/pulls?q=is%3Apr+author%3Afudio101",
+      "summary": "MCP server for Garmin Connect (★1.5k): 1 PR merged, 1 open."
+    }
+  ],
+  "now": {
+    "updated": "2026-12-05",
+    "items": [
+      "Building a multi-tenant payment platform at Qualgo: Stripe billing, in-app purchases, Kafka.",
+      "Writing agent skills and MCP integrations so coding agents follow the team's conventions.",
+      "Mainline Linux on an old Snapdragon 660 phone, and Tailscale/WireGuard on ESP32.",
+      "Self-hosting everything I can on one small VPS, this site included."
+    ]
+  },
+  "uses": [
+    {
+      "name": "Homelab",
+      "items": [
+        ["VPS", "Ubuntu, Docker Compose stacks, one directory per stack, kept in git"],
+        ["Ingress", "Cloudflare Tunnel → Traefik → containers; no inbound web ports, TLS ends at Cloudflare"],
+        ["Private network", "Tailscale between my devices"],
+        ["Home server", "A headless Vsmart Active 1 phone running mainline Linux (postmarketOS)"]
+      ]
+    },
+    {
+      "name": "Daily tools",
+      "items": [
+        ["Coding agents", "Claude Code and Codex, with project instructions, shared skills and MCP servers"],
+        ["Languages", "Go for services, TypeScript for SDKs and UIs"],
+        ["Terminal", "SSH into everything; zsh"]
+      ]
+    },
+    {
+      "name": "This site",
+      "items": [
+        ["Framework", "Astro, static output, no UI framework"],
+        ["Shell", "a couple hundred lines of vanilla TypeScript"],
+        ["Type", "JetBrains Mono"],
+        ["Colors", "Catppuccin Mocha / Latte, Gruvbox and Tokyo Night"],
+        ["Serving", "nginx in a container on the VPS above"]
+      ]
+    }
+  ]
+}

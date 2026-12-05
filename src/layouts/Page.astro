@@ -1,0 +1,87 @@
+---
+/**
+ * Chrome shared by the inner pages (/cv, /uses, 404): prompt-style header,
+ * 860px column, footer. The homepage keeps its own, richer header.
+ */
+import Base from "./Base.astro";
+import ThemeButton from "../components/ThemeButton.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Shown in the prompt, e.g. "/uses" gives adrian@fudio101:~/uses */
+  path: string;
+  notFound?: boolean;
+}
+
+const { title, description, path, notFound } = Astro.props;
+---
+
+<Base title={title} description={description} notFound={notFound}>
+  <header class="top">
+    <a class="host" href="/"><span class="accent">adrian@fudio101</span>:<span class="accent-2">~{path}</span></a>
+    <nav aria-label="Pages">
+      <slot name="nav" />
+      <ThemeButton />
+    </nav>
+  </header>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer>
+    <p class="faint small"><a href="/">home</a> · <a href="/cv">cv</a> · <a href="/uses">uses</a></p>
+  </footer>
+</Base>
+
+<style>
+  .top,
+  main,
+  footer {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+  .host {
+    text-decoration: none;
+    color: inherit;
+  }
+  nav {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  main {
+    margin-bottom: 2.5rem;
+  }
+  footer {
+    border-top: 1px dashed var(--border);
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+  }
+  .small {
+    font-size: 0.85rem;
+  }
+  @media print {
+    .top,
+    footer {
+      display: none;
+    }
+    main {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+</style>

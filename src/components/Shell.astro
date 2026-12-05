@@ -1,0 +1,244 @@
+---
+/**
+ * The interactive shell: a <dialog> driven by src/lib/shell.ts. The page
+ * works without it; the buttons that open it stay hidden until JS runs.
+ */
+---
+
+<dialog id="shell" aria-label="Interactive shell">
+  <div class="bar">
+    <span>adrian@fudio101: ~</span>
+    <button type="button" class="close" data-shell-close aria-label="Close shell">esc ✕</button>
+  </div>
+  <div class="screen" id="shell-screen">
+    <div id="shell-output" role="log" aria-live="polite"></div>
+    <form id="shell-form" autocomplete="off">
+      <label for="shell-input" class="ps1"><span class="accent">adrian@fudio101</span>:<span class="accent-2">~</span>$</label>
+      <input id="shell-input" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go" />
+    </form>
+  </div>
+</dialog>
+
+<script>
+  import { createShell, type Line, type ShellResult } from "../lib/shell";
+  import { THEMES, THEME_KEY } from "../lib/themes";
+  import resume from "../data/resume.json";
+  import portrait from "../data/portrait.txt?raw";
+
+  const dialog = document.getElementById("shell") as HTMLDialogElement;
+  const output = document.getElementById("shell-output")!;
+  const form = document.getElementById("shell-form") as HTMLFormElement;
+  const input = document.getElementById("shell-input") as HTMLInputElement;
+  const screen = document.getElementById("shell-screen")!;
+  // The portrait needs ~80 columns; narrow screens get neofetch without it.
+  const wide = matchMedia("(min-width: 760px)").matches;
+  const shell = createShell(resume, { themes: [...THEMES], portrait: wide ? portrait : undefined });
+  let greeted = false;
+
+  function render(line: Line): HTMLElement {
+    const el = document.createElement(line.href ? "a" : "div");
+    el.className = `line ${line.tone ?? ""}`;
+    // Leading spaces become padding (1ch each in a monospace font), so a
+    // wrapped line hangs under its column instead of restarting at the edge.
+    const indent = line.text.length - line.text.trimStart().length;
+    if (indent) el.style.paddingLeft = `${indent}ch`;
+    el.textContent = line.text.trimStart() || " ";
+    if (line.href) {
+      (el as HTMLAnchorElement).href = line.href;
+      if (/^https?:/.test(line.href)) {
+        (el as HTMLAnchorElement).target = "_blank";
+        (el as HTMLAnchorElement).rel = "noopener";
+      }
+    }
+    return el;
+  }
+
+  function print(lines: Line[]) {
+    for (const l of lines) output.append(render(l));
+    screen.scrollTop = screen.scrollHeight;
+  }
+
+  function echo(cmd: string) {
+    const el = document.createElement("div");
+    el.className = "line echo";
+    el.innerHTML = '<span class="accent">adrian@fudio101</span>:<span class="accent-2">~</span>$ ';
+    el.append(document.createTextNode(cmd));
+    output.append(el);
+  }
+
+  function setTheme(name: string) {
+    document.documentElement.dataset.theme = name;
+    try {
+      localStorage.setItem(THEME_KEY, name);
+    } catch {}
+  }
+
+  function apply(result: ShellResult) {
+    print(result.lines);
+    const e = result.effect;
+    if (!e) return;
+    if (e.type === "clear") output.replaceChildren();
+    if (e.type === "exit") dialog.close();
+    if (e.type === "theme") setTheme(e.name);
+    if (e.type === "navigate") setTimeout(() => (location.href = e.url), 250);
+  }
+
+  function exec(cmd: string) {
+    echo(cmd);
+    apply(shell.run(cmd));
+  }
+
+  function openShell(cmd?: string) {
+    if (!dialog.open) dialog.showModal();
+    if (!greeted) {
+      greeted = true;
+      exec("neofetch");
+      print([{ text: "Type `help` to see the commands. Tab completes.", tone: "muted" }]);
+    }
+    if (cmd) exec(cmd);
+    input.focus();
+  }
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const cmd = input.value;
+    input.value = "";
+    exec(cmd);
+  });
+
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab") {
+      ev.preventDefault();
+      const { value, options } = shell.complete(input.value);
+      input.value = value;
+      if (options.length) {
+        echo(input.value);
+        print([{ text: options.join("  "), tone: "muted" }]);
+      }
+    } else if (ev.key === "ArrowUp") {
+      ev.preventDefault();
+      input.value = shell.previous(input.value);
+    } else if (ev.key === "ArrowDown") {
+      ev.preventDefault();
+      input.value = shell.next(input.value);
+    } else if (ev.key === "l" && ev.ctrlKey) {
+      ev.preventDefault();
+      output.replaceChildren();
+    }
+  });
+
+  // Clicking anywhere on the screen (but not on a link) focuses the prompt.
+  screen.addEventListener("click", (ev) => {
+    if (!(ev.target as HTMLElement).closest("a") && !getSelection()?.toString()) input.focus();
+  });
+  // A click on the backdrop closes the dialog.
+  dialog.addEventListener("click", (ev) => {
+    if (ev.target === dialog) dialog.close();
+  });
+  document.querySelector("[data-shell-close]")?.addEventListener("click", () => dialog.close());
+
+  // ` (backquote) opens the shell from anywhere except a text field.
+  document.addEventListener("keydown", (ev) => {
+    const t = ev.target as HTMLElement;
+    if (ev.key === "`" && !dialog.open && !t.closest("input, textarea, [contenteditable]")) {
+      ev.preventDefault();
+      openShell();
+    }
+  });
+
+  for (const el of document.querySelectorAll<HTMLElement>("[data-shell-open]")) {
+    el.hidden = false;
+    el.addEventListener("click", () => openShell(el.dataset.shellOpen || undefined));
+  }
+</script>
+
+<style>
+  dialog {
+    width: min(920px, calc(100vw - 2rem));
+    height: min(640px, calc(100dvh - 2rem));
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-alt);
+    color: var(--fg);
+    text-shadow: var(--glow);
+    overflow: hidden;
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+    backdrop-filter: blur(2px);
+  }
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .close {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    cursor: text;
+  }
+  #shell-output :global(.line) {
+    display: block;
+    /* JetBrains Mono ligatures would merge "==" or ":::" in the ASCII art. */
+    font-variant-ligatures: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 1.6em;
+  }
+  #shell-output :global(pre),
+  #shell-output :global(.line) {
+    font-family: inherit;
+  }
+  #shell-output :global(.accent) {
+    color: var(--accent);
+  }
+  #shell-output :global(.muted) {
+    color: var(--muted);
+  }
+  #shell-output :global(.error) {
+    color: var(--error);
+  }
+  #shell-output :global(.ok) {
+    color: var(--ok);
+  }
+  #shell-output :global(a.line) {
+    color: var(--accent-2);
+    /* The underline would run through the indent that aligns the columns. */
+    text-decoration: none;
+  }
+  #shell-output :global(a.line:hover) {
+    text-decoration: underline;
+  }
+  form {
+    display: flex;
+    gap: 0.6ch;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--fg);
+    font: inherit;
+    caret-color: var(--accent);
+    text-shadow: inherit;
+  }
+</style>
