@@ -58,3 +58,58 @@ describe("redirects and errors", () => {
     expect(readDist("404.html")).toMatch(/<html/i);
   });
 });
+
+describe("every page shares the same chrome", () => {
+  const pages: [string, string][] = [
+    ["index.html", ""],
+    ["cv/index.html", "/cv"],
+    ["uses/index.html", "/uses"],
+    ["404.html", ""],
+  ];
+  const navOf = (html: string) => html.match(/<nav aria-label="Pages"[\s\S]*?<\/nav>/)?.[0] ?? "";
+
+  it.each(pages)("%s has the cv and uses links, theme and shell buttons in its nav", (file) => {
+    const nav = navOf(readDist(file));
+    expect(nav).toMatch(/href="\/cv"/);
+    expect(nav).toMatch(/href="\/uses"/);
+    expect(nav).toMatch(/data-theme-cycle/);
+    expect(nav).toMatch(/data-shell-open/);
+    // Navigation lives in the header only: no extra actions, and the prompt is the way home.
+    expect(nav).not.toMatch(/data-print/);
+    expect(nav).not.toMatch(/href="\/"/);
+  });
+
+  it.each(pages)("%s ships the shell dialog", (file) => {
+    expect(readDist(file)).toMatch(/<dialog id="shell"/);
+  });
+
+  it.each(pages)("%s marks only its own page as current", (file, path) => {
+    const links = navOf(readDist(file)).match(/<a\b[^>]*>/g) ?? [];
+    const current = links.filter((a) => /aria-current="page"/.test(a)).map((a) => a.match(/href="([^"]+)"/)?.[1]);
+    expect(current).toEqual(path ? [path] : []);
+  });
+
+  it.each(pages)("%s keeps its JS-only buttons hidden until the script runs", (file) => {
+    const buttons = readDist(file).match(/<button\b[^>]*data-(?:shell-open|theme-cycle|print)\b[^>]*>/g) ?? [];
+    expect(buttons.length).toBeGreaterThanOrEqual(2);
+    for (const b of buttons) expect(b).toMatch(/\shidden\b/);
+  });
+
+  it("the homepage's prompt is not a link to itself; the others link home", () => {
+    expect(readDist("index.html")).not.toMatch(/<a class="host"/);
+    for (const [file] of pages.slice(1)) expect(readDist(file)).toMatch(/<a class="host"[^>]*href="\/"/);
+  });
+
+  it("puts the print button on the CV sheet, not in the header", () => {
+    const html = readDist("cv/index.html");
+    expect(html.match(/<header class="top[\s\S]*?<\/header>/)?.[0]).not.toMatch(/data-print/);
+    expect(html.match(/<article class="sheet[\s\S]*<\/article>/)?.[0]).toMatch(/data-print/);
+  });
+
+  it.each(pages)("%s has one theme-color per OS scheme: Mocha dark, Latte light", (file) => {
+    const metas = readDist(file).match(/<meta name="theme-color"[^>]*>/g) ?? [];
+    expect(metas).toHaveLength(2);
+    expect(metas.join("")).toMatch(/content="#1e1e2e" media="\(prefers-color-scheme: dark\)"/);
+    expect(metas.join("")).toMatch(/content="#eff1f5" media="\(prefers-color-scheme: light\)"/);
+  });
+});

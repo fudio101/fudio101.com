@@ -20,11 +20,6 @@ Traefik           (routes by hostname)
 ---
 
 <Page title="Uses" description="The homelab and tools behind fudio101.com." path="/uses">
-  <Fragment slot="nav">
-    <a href="/">home</a>
-    <a href="/cv">cv</a>
-  </Fragment>
-
   <h1 class="visually-hidden">Uses</h1>
 
   {
@@ -52,8 +47,6 @@ Traefik           (routes by hostname)
       </>
     ))
   }
-
-  <p class="prompt-line"><a href="/">← home</a> · <a href="/cv">cv</a></p>
 </Page>
 
 <style>
@@ -70,12 +63,6 @@ Traefik           (routes by hostname)
     color: var(--faint);
   }
   .kv {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.3rem 1.5rem;
-    margin: 0;
-  }
-  .kv dd {
     margin: 0;
   }
   pre {
@@ -85,13 +72,5 @@ Traefik           (routes by hostname)
     font: inherit;
     font-size: 0.9rem;
     line-height: 1.5;
-  }
-  @media (max-width: 640px) {
-    .kv {
-      grid-template-columns: 1fr;
-    }
-    .kv dd {
-      margin-bottom: 0.5rem;
-    }
   }
 </style>

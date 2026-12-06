@@ -1,28 +1,56 @@
 ---
 /**
- * Chrome shared by the inner pages (/cv, /uses, 404): prompt-style header,
- * 860px column, footer. The homepage keeps its own, richer header.
+ * Chrome shared by every page: prompt-style header with the same nav
+ * everywhere, 860px column, credits footer, and the interactive shell.
  */
 import Base from "./Base.astro";
 import ThemeButton from "../components/ThemeButton.astro";
+import Shell from "../components/Shell.astro";
+import resume from "../data/resume.json";
+import { linkAttrs } from "../lib/links";
 
 interface Props {
   title?: string;
   description?: string;
-  /** Shown in the prompt, e.g. "/uses" gives adrian@fudio101:~/uses */
+  /** Shown in the prompt, e.g. "/uses" gives adrian@fudio101:~/uses. "" is home. */
   path: string;
+  /** The homepage: the host in the header is not a link to itself. */
+  home?: boolean;
   notFound?: boolean;
 }
 
-const { title, description, path, notFound } = Astro.props;
+const { title, description, path, home = false, notFound } = Astro.props;
+const github = resume.basics.profiles.find((p) => p.network === "GitHub")!;
+const source = `${github.url}/fudio101.com`;
+const pages = [
+  { href: "/cv", label: "cv" },
+  { href: "/uses", label: "uses" },
+];
 ---
 
 <Base title={title} description={description} notFound={notFound}>
   <header class="top">
-    <a class="host" href="/"><span class="accent">adrian@fudio101</span>:<span class="accent-2">~{path}</span></a>
+    {
+      home ? (
+        <span class="host" aria-current="page">
+          <span class="accent">adrian@fudio101</span>:<span class="accent-2">~</span>
+        </span>
+      ) : (
+        <a class="host" href="/">
+          <span class="visually-hidden">home: </span><span class="accent">adrian@fudio101</span>:<span class="accent-2">~{path}</span>
+        </a>
+      )
+    }
     <nav aria-label="Pages">
-      <slot name="nav" />
+      {
+        pages.map((p) => (
+          <a href={p.href} aria-current={p.href === path ? "page" : undefined}>
+            {p.label}
+          </a>
+        ))
+      }
       <ThemeButton />
+      <button type="button" class="btn" data-shell-open hidden title="Open the shell (`)">&gt;_ shell</button>
     </nav>
   </header>
 
@@ -31,8 +59,13 @@ const { title, description, path, notFound } = Astro.props;
   </main>
 
   <footer>
-    <p class="faint small"><a href="/">home</a> · <a href="/cv">cv</a> · <a href="/uses">uses</a></p>
+    <p class="faint small">
+      Served from my own VPS: Cloudflare Tunnel → Traefik → nginx. Built with Astro, set in JetBrains Mono, colored by
+      Catppuccin. <a href="/uses">More on /uses</a> · <a href={source} {...linkAttrs(source)}>source</a>
+    </p>
   </footer>
+
+  <Shell />
 </Base>
 
 <style>
@@ -48,19 +81,53 @@ const { title, description, path, notFound } = Astro.props;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.5rem 1rem;
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
   }
   .host {
     text-decoration: none;
     color: inherit;
+    white-space: nowrap;
   }
   nav {
     display: flex;
-    gap: 1rem;
+    gap: 0.5rem 1rem;
     align-items: center;
     flex-wrap: wrap;
+  }
+  nav a {
+    white-space: nowrap;
+  }
+  /* Bold as well as the accent: --accent and --accent-2 are close in lightness. */
+  nav a[aria-current="page"] {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration-color: currentColor;
+  }
+  /* Fingers need 44px; the box grows, the text stays where it was. */
+  @media (pointer: coarse) {
+    .host,
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .host {
+      justify-content: flex-start;
+    }
+  }
+  /* Narrow: the prompt on one row, the nav under it. */
+  @media (max-width: 480px) {
+    .top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    nav {
+      gap: 0.5rem 0.75rem;
+    }
   }
   main {
     margin-bottom: 2.5rem;
@@ -70,8 +137,8 @@ const { title, description, path, notFound } = Astro.props;
     padding-top: 1rem;
     padding-bottom: 2rem;
   }
-  .small {
-    font-size: 0.85rem;
+  footer p {
+    margin: 0.4rem 0;
   }
   @media print {
     .top,

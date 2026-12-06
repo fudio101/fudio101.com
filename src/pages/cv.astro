@@ -13,11 +13,6 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
 ---
 
 <Page title="CV" description={`CV of ${basics.name}: ${basics.label}`} path="/cv">
-  <Fragment slot="nav">
-    <a href="/">← fudio101.com</a>
-    <button type="button" class="print-btn" data-print hidden>Print / Save as PDF</button>
-  </Fragment>
-
   <article class="sheet">
     <header class="head">
       <h1>{basics.name}</h1>
@@ -27,6 +22,7 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
       <p class="contact">
         {[basics.url, ...basics.profiles.map((p) => p.url)].map((u) => <a href={u} {...linkAttrs(u)}>{shown(u)}</a>)}
       </p>
+      <button type="button" class="btn print-btn" data-print hidden>Print / Save as PDF</button>
     </header>
 
     <section aria-labelledby="summary">
@@ -122,12 +118,7 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
 
 <style>
   .print-btn {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.1rem 0.6rem;
-    cursor: pointer;
-    color: var(--accent);
+    margin-top: 0.8rem;
   }
   .sheet {
     border: 1px solid var(--border);
@@ -167,7 +158,7 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
     margin: 0 0 1.25rem;
   }
   .meta {
-    font-size: 0.85rem;
+    font-size: 0.875rem;
   }
   ul {
     margin: 0.4rem 0;
@@ -177,12 +168,6 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
     margin: 0.25rem 0;
   }
   .kv {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.3rem 1.5rem;
-    margin: 0;
-  }
-  .kv dd {
     margin: 0;
   }
   a {
@@ -191,12 +176,6 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
   @media (max-width: 640px) {
     .sheet {
       padding: 1rem;
-    }
-    .kv {
-      grid-template-columns: 1fr;
-    }
-    .kv dd {
-      margin-bottom: 0.5rem;
     }
   }
 
@@ -227,6 +206,9 @@ const firstSentence = (s: string) => s.replace(/(\.)\s.*$/s, "$1");
       border: 0;
       border-radius: 0;
       padding: 0;
+    }
+    .print-btn {
+      display: none;
     }
     h1 {
       font-size: 20pt;
