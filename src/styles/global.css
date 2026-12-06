@@ -196,3 +196,60 @@ button {
   font: inherit;
   color: inherit;
 }
+
+/* Secondary text (dates, footers, keywords): 13px and up, never smaller. */
+.small {
+  font-size: 0.875rem;
+}
+
+/* A terminal-style button: the header's theme and shell buttons, /cv's print. */
+.btn {
+  display: inline-block;
+  text-align: center;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.1rem 0.6rem;
+  cursor: pointer;
+  color: var(--accent);
+}
+.btn:hover {
+  border-color: var(--accent);
+}
+/* An author display rule beats the UA's [hidden] one; JS-only buttons stay hidden without JS. */
+.btn[hidden] {
+  display: none;
+}
+/* Fingers need 44px: one 1.6em line + 2px border + this padding. A mouse keeps the compact look. */
+@media (pointer: coarse) {
+  .btn {
+    padding-block: calc((44px - 1.6em - 2px) / 2);
+  }
+}
+
+/* key/value list: skills, contact, /uses. Stacks on narrow screens. */
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1.5rem;
+  margin: 0.8rem 0;
+}
+.kv dd {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .kv {
+    grid-template-columns: 1fr;
+  }
+  .kv dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Shown only where the ` key exists (a mouse usually means a keyboard). */
+@media (pointer: coarse) {
+  .kbd-only {
+    display: none;
+  }
+}

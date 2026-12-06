@@ -7,12 +7,12 @@
  */
 ---
 
-<button type="button" class="theme-btn" data-theme-cycle hidden title="Change the color theme">
-  theme: <span data-theme-label>mocha</span>
+<button type="button" class="btn theme-btn" data-theme-cycle hidden title="Change the color theme">
+  <span class="prefix">theme: </span><span data-theme-label>mocha</span>
 </button>
 
 <script>
-  import { THEMES, THEME_KEY, type Theme } from "../lib/themes";
+  import { THEMES, setTheme, type Theme } from "../lib/themes";
 
   const root = document.documentElement;
 
@@ -34,22 +34,30 @@
   for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-theme-cycle]")) {
     btn.hidden = false;
     btn.addEventListener("click", () => {
-      const next = THEMES[(THEMES.indexOf(current()) + 1) % THEMES.length];
-      root.dataset.theme = next;
-      try {
-        localStorage.setItem(THEME_KEY, next);
-      } catch {}
+      setTheme(THEMES[(THEMES.indexOf(current()) + 1) % THEMES.length]);
     });
   }
 </script>
 
 <style>
+  /* Wide enough for the longest label ("theme: tokyonight"), so cycling never moves the header. */
   .theme-btn {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.1rem 0.6rem;
-    cursor: pointer;
-    color: var(--accent);
+    min-width: calc(17ch + 1.2rem + 2px);
+  }
+  /* Narrow screens: the 17ch label would push the shell button onto a third
+     header row at phone widths. Show only the theme name (10ch fits
+     "tokyonight"); screen readers still hear "theme: …". */
+  @media (max-width: 480px) {
+    .theme-btn {
+      min-width: calc(10ch + 1.2rem + 2px);
+    }
+    .prefix {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 </style>

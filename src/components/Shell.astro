@@ -26,7 +26,7 @@
 
 <script>
   import { createShell, type Line, type ShellResult } from "../lib/shell";
-  import { THEMES, THEME_KEY } from "../lib/themes";
+  import { THEMES, setTheme, type Theme } from "../lib/themes";
   import resume from "../data/resume.json";
   import portrait from "../data/portrait.txt?raw";
   import { linkAttrs } from "../lib/links";
@@ -87,20 +87,13 @@
     output.append(el);
   }
 
-  function setTheme(name: string) {
-    document.documentElement.dataset.theme = name;
-    try {
-      localStorage.setItem(THEME_KEY, name);
-    } catch {}
-  }
-
   function apply(result: ShellResult) {
     print(result.lines);
     const e = result.effect;
     if (!e) return;
     if (e.type === "clear") output.replaceChildren();
     if (e.type === "exit") dialog.close();
-    if (e.type === "theme") setTheme(e.name);
+    if (e.type === "theme") setTheme(e.name as Theme);
     if (e.type === "navigate") setTimeout(() => (location.href = e.url), 250);
   }
 
@@ -124,9 +117,28 @@
     apply(shell.run(cmd));
   }
 
+  /**
+   * Phones put the on-screen keyboard over the page without shrinking the
+   * layout viewport, so a dialog sized to 100dvh ends up with its prompt
+   * under the keyboard. Size and place it by the visual viewport instead.
+   */
+  const vv = window.visualViewport;
+  function fitViewport() {
+    if (!vv || !dialog.open) return;
+    const before = dialog.style.getPropertyValue("--vv-height");
+    dialog.style.setProperty("--vv-height", `${vv.height}px`);
+    dialog.style.setProperty("--vv-top", `${vv.offsetTop}px`);
+    // Keep the prompt in view when the keyboard comes up; a mere pan must not
+    // yank the reader away from older output.
+    if (before !== `${vv.height}px`) screen.scrollTop = screen.scrollHeight;
+  }
+  vv?.addEventListener("resize", fitViewport);
+  vv?.addEventListener("scroll", fitViewport);
+
   /** Every way in lands here: the first open greets, later opens keep the output as it was. */
   function openShell() {
     if (!dialog.open) dialog.showModal();
+    fitViewport();
     if (!greeted) {
       greeted = true;
       exec("neofetch");
@@ -197,6 +209,7 @@
   // ` (backquote) opens the shell from anywhere except a text field.
   document.addEventListener("keydown", (ev) => {
     const t = ev.target as HTMLElement;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
     if (ev.key === "`" && !dialog.open && !t.closest("input, textarea, [contenteditable]")) {
       ev.preventDefault();
       openShell();
@@ -212,7 +225,14 @@
 <style>
   dialog {
     width: min(920px, calc(100vw - 2rem));
-    height: min(640px, calc(100dvh - 2rem));
+    /* Centered in the visual viewport (--vv-*, set by the script), which is
+       the part of the screen the on-screen keyboard leaves free. */
+    --h: min(640px, calc(var(--vv-height, 100dvh) - 2rem));
+    height: var(--h);
+    max-height: none;
+    top: var(--vv-top, 0px);
+    bottom: auto;
+    margin-block: calc((var(--vv-height, 100dvh) - var(--h)) / 2) 0;
     padding: 0;
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -236,13 +256,23 @@
     padding: 6px 12px;
     background: var(--surface);
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: 0.875rem;
   }
   .close {
     background: none;
     border: 0;
     cursor: pointer;
     color: var(--muted);
+  }
+  @media (pointer: coarse) {
+    .close {
+      min-height: 44px;
+      min-width: 44px;
+      margin: -6px -12px -6px 0;
+      padding: 0 12px;
+      /* Flush with the dialog edge, which clips: draw the focus ring inside. */
+      outline-offset: -3px;
+    }
   }
   .screen {
     flex: 1;
@@ -289,6 +319,18 @@
   form {
     display: flex;
     gap: 0.6ch;
+  }
+  /* iOS Safari zooms the whole page into any field under 16px, also on an
+     iPad with a trackpad (a fine pointer): hence the iOS-only @supports. */
+  @media (pointer: coarse) {
+    form {
+      font-size: 16px;
+    }
+  }
+  @supports (-webkit-touch-callout: none) {
+    form {
+      font-size: 16px;
+    }
   }
   /* Input and ghost share one grid cell, so the suggestion sits exactly behind the caret. */
   .field {
@@ -337,8 +379,13 @@
     background: transparent;
     color: var(--muted);
     font: inherit;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .chips :global(.chip) {
+      min-height: 44px;
+    }
   }
   .chips :global(.chip:hover),
   .chips :global(.chip:focus-visible) {
