@@ -1,0 +1,11 @@
+# Changelog
+
+## [1.0.1](https://github.com/fudio101/fudio101.com/compare/v1.0.0...v1.0.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **shell:** usable on phones ([593c0b0](https://github.com/fudio101/fudio101.com/commit/593c0b090264ddf045682644ef00c28f5762aa0b))
+* **ui:** browser bar color follows the theme ([b1200de](https://github.com/fudio101/fudio101.com/commit/b1200de2e8cebdd568b14741bdf1a028780d821d))
+* **ui:** one header, nav and footer on every page, fit for 320px and touch ([bff442f](https://github.com/fudio101/fudio101.com/commit/bff442fbb054898e5c838d99febba1423a8ab2d6))
+* **ui:** responsive, touch and shell pass across all pages ([f802261](https://github.com/fudio101/fudio101.com/commit/f80226171fc07ae4033df7aae57aa720d404a1e9))
