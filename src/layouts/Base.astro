@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { THEMES, THEME_KEY } from "../lib/themes";
+import { THEMES, THEME_KEY, THEME_COLORS } from "../lib/themes";
 import resume from "../data/resume.json";
 
 interface Props {
@@ -27,17 +27,22 @@ const canonical = notFound ? undefined : new URL(Astro.url.pathname, Astro.site)
     {canonical && <link rel="canonical" href={canonical} />}
     {notFound && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#1e1e2e" />
+    <!-- The mobile browser bar follows the OS until a theme is picked; then both follow the theme. -->
+    <meta name="theme-color" content={THEME_COLORS.mocha} media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={THEME_COLORS.latte} media="(prefers-color-scheme: light)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary" />
     <!-- Apply a stored theme before first paint so there is no flash. -->
-    <script is:inline define:vars={{ themes: THEMES, key: THEME_KEY }}>
+    <script is:inline define:vars={{ themes: THEMES, key: THEME_KEY, colors: THEME_COLORS }}>
       try {
         const t = localStorage.getItem(key);
-        if (themes.includes(t)) document.documentElement.dataset.theme = t;
+        if (themes.includes(t)) {
+          document.documentElement.dataset.theme = t;
+          for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = colors[t];
+        }
       } catch {}
     </script>
   </head>
@@ -46,3 +51,15 @@ const canonical = notFound ? undefined : new URL(Astro.url.pathname, Astro.site)
     <slot />
   </body>
 </html>
+
+<script>
+  import { THEME_COLORS, type Theme } from "../lib/themes";
+
+  // The theme button and the shell's `theme` command both change data-theme;
+  // keep the browser bar in step with whichever did it.
+  const root = document.documentElement;
+  new MutationObserver(() => {
+    const color = THEME_COLORS[root.dataset.theme as Theme];
+    if (color) for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) m.content = color;
+  }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
