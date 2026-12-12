@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/fudio101/fudio101.com/compare/v1.0.1...v1.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **docker:** patch base image CVEs at build time, Dependabot for base images ([#5](https://github.com/fudio101/fudio101.com/issues/5)) ([3921559](https://github.com/fudio101/fudio101.com/commit/392155959f1678c6d3f0131d1bd4e8afc7de1e0d))
+
 ## [1.0.1](https://github.com/fudio101/fudio101.com/compare/v1.0.0...v1.0.1) (2026-12-06)
 
 
