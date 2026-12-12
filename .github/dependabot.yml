@@ -23,6 +23,11 @@ updates:
       npm-development:
         dependency-type: "development"
         patterns: ["*"]
+    ignore:
+      # TypeScript 7 breaks `npm ci`: @astrojs/check 0.9.12 peers typescript
+      # ^5 || ^6. Drop this once @astrojs/check accepts 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   # Base images in the Dockerfile (pinned by digest). "deps" makes release-please
   # cut a patch release, which is what rebuilds and publishes the image.
   - package-ecosystem: "docker"
