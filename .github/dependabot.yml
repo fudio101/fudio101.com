@@ -23,3 +23,22 @@ updates:
       npm-development:
         dependency-type: "development"
         patterns: ["*"]
+  # Base images in the Dockerfile (pinned by digest). "deps" makes release-please
+  # cut a patch release, which is what rebuilds and publishes the image.
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps"
+    groups:
+      docker:
+        patterns: ["*"]
+    ignore:
+      # Odd nginx minors are mainline (1.31, 1.33): stay on the stable line and
+      # move to the next stable (1.32) by hand. Digest refreshes still come.
+      - dependency-name: "nginxinc/nginx-unprivileged"
+        update-types: ["version-update:semver-minor"]
+      # Node majors for the build stage are bumped by hand, LTS to LTS.
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
