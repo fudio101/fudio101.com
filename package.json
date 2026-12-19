@@ -15,8 +15,8 @@
     "ascii": "node scripts/ascii-portrait.mjs src/assets/avatar.jpg src/data/portrait.txt"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "5.3.0",
-    "astro": "7.4.14"
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
