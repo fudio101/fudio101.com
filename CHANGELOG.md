@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3](https://github.com/fudio101/fudio101.com/compare/v1.0.2...v1.0.3) (2026-12-26)
+
+
+### Dependencies
+
+* Bump the npm-production group across 1 directory with 2 updates ([#9](https://github.com/fudio101/fudio101.com/issues/9)) ([0259784](https://github.com/fudio101/fudio101.com/commit/02597846e7ffb7d7fdb2f87e25e2e66439012cda))
+* override css-select and css-what under svgo to clear 9 Dependabot alerts ([#12](https://github.com/fudio101/fudio101.com/issues/12)) ([b41c2a7](https://github.com/fudio101/fudio101.com/commit/b41c2a7ecd7228fcc91152f446f32d266846d172))
+
 ## [1.0.2](https://github.com/fudio101/fudio101.com/compare/v1.0.1...v1.0.2) (2026-12-12)
 
 
